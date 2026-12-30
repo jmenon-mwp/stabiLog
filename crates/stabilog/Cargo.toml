@@ -1,0 +1,23 @@
+[package]
+name = "stabilog"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+readme = "../../README.md"
+keywords = ["linux", "reliability", "journald", "crash", "monitor"]
+categories = ["command-line-utilities", "visualization"]
+
+[dependencies]
+stabilog-core.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap = { version = "4.6", features = ["derive"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+flate2 = "1.1"
+egui-phosphor = "0.15"
+eframe = { version = "0.38", default-features = false, features = ["glow", "x11", "wayland"] }
+ksni = { version = "0.4", default-features = false, features = ["blocking", "zruntime"] }
+zbus = { version = "6.9", default-features = false, features = ["default-rt"] }

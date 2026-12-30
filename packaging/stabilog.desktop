@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=stabiLog
+GenericName=Reliability monitor
+Comment=What changed, what broke, and since when
+Exec=stabilog window
+Icon=stabilog
+Terminal=false
+Categories=System;Monitor;
+Keywords=crash;stability;reliability;journal;suspend;kernel;
+StartupWMClass=stabilog
