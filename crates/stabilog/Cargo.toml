@@ -21,3 +21,44 @@ egui-phosphor = "0.15"
 eframe = { version = "0.38", default-features = false, features = ["glow", "x11", "wayland"] }
 ksni = { version = "0.4", default-features = false, features = ["blocking", "zruntime"] }
 zbus = { version = "6.9", default-features = false, features = ["default-rt"] }
+
+[package.metadata.deb]
+maintainer = "The stabiLog contributors"
+copyright = "The stabiLog contributors"
+license-file = ["../../LICENSE-MIT", "0"]
+section = "admin"
+priority = "optional"
+depends = "$auto, systemd"
+extended-description = """\
+stabiLog reads the system's own logs (journald, dpkg and apt history, crash \
+reports) and shows a daily stability index, every crash, failed service and \
+kernel problem, and the package changes most likely behind each one. It runs \
+as your user with no network access. Start it from the menu, or run \
+stabilog autostart on to keep the tray icon running at sign-in."""
+assets = [
+    ["target/release/stabilog", "usr/bin/", "755"],
+    ["../../assets/stabilog.svg", "usr/share/icons/hicolor/scalable/apps/stabilog.svg", "644"],
+    ["../../packaging/stabilog.desktop", "usr/share/applications/stabilog.desktop", "644"],
+    ["../../README.md", "usr/share/doc/stabilog/README.md", "644"],
+    ["../../SECURITY.md", "usr/share/doc/stabilog/SECURITY.md", "644"],
+    ["../../THIRD-PARTY-NOTICES.md", "usr/share/doc/stabilog/THIRD-PARTY-NOTICES.md", "644"],
+    ["../../LICENSE-MIT", "usr/share/doc/stabilog/LICENSE-MIT", "644"],
+    ["../../LICENSE-APACHE", "usr/share/doc/stabilog/LICENSE-APACHE", "644"],
+]
+
+[package.metadata.generate-rpm]
+summary = "A reliability monitor for Linux: what changed, what broke, and since when"
+license = "MIT OR Apache-2.0"
+assets = [
+    { source = "target/release/stabilog", dest = "/usr/bin/stabilog", mode = "755" },
+    { source = "../../assets/stabilog.svg", dest = "/usr/share/icons/hicolor/scalable/apps/stabilog.svg", mode = "644" },
+    { source = "../../packaging/stabilog.desktop", dest = "/usr/share/applications/stabilog.desktop", mode = "644" },
+    { source = "../../README.md", dest = "/usr/share/doc/stabilog/README.md", mode = "644", doc = true },
+    { source = "../../SECURITY.md", dest = "/usr/share/doc/stabilog/SECURITY.md", mode = "644", doc = true },
+    { source = "../../THIRD-PARTY-NOTICES.md", dest = "/usr/share/doc/stabilog/THIRD-PARTY-NOTICES.md", mode = "644", doc = true },
+    { source = "../../LICENSE-MIT", dest = "/usr/share/licenses/stabilog/LICENSE-MIT", mode = "644", doc = true },
+    { source = "../../LICENSE-APACHE", dest = "/usr/share/licenses/stabilog/LICENSE-APACHE", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.requires]
+systemd = "*"

@@ -49,3 +49,12 @@ cargo test
    SECURITY.md.
 3. If it brings a new kind of problem, add a `Kind` with its weight and
    group, and teach `analysis::relevance` which changes relate to it.
+
+## Releasing
+
+1. Set `version` in the root `Cargo.toml`, run `cargo build` so
+   `Cargo.lock` follows, and commit.
+2. Tag the commit and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
+3. The Release workflow builds the `.deb`, `.rpm` and `.tar.gz` on
+   Ubuntu 22.04 (for older glibc) and attaches them, with checksums, to a
+   draft release. Check it, then publish it by hand.

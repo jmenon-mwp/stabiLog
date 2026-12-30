@@ -65,7 +65,21 @@ system's log rotation.
 
 ## Install
 
-Build it with Rust 1.95 or newer:
+Each [release](https://github.com/jmenon-mwp/stabiLog/releases) has a
+`.deb` (Debian, Ubuntu, Mint), an `.rpm` (Fedora, openSUSE) and a
+`.tar.gz` with the program, all for x86_64, plus `SHA256SUMS.txt`:
+
+```sh
+sha256sum -c --ignore-missing SHA256SUMS.txt
+sudo apt install ./stabilog_*_amd64.deb      # or: sudo dnf install ./stabilog-*.rpm
+stabilog autostart on      # start the tray icon at sign-in
+stabilog &                 # and start it now
+```
+
+Change history is read from dpkg and apt only, so on Fedora and openSUSE
+stabiLog shows crashes and failures but no suspects yet.
+
+Or build it with Rust 1.95 or newer:
 
 ```sh
 cargo build --release

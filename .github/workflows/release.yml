@@ -1,0 +1,67 @@
+# Builds the release files when a version tag (v0.1.0, ...) is pushed and
+# attaches them to a draft GitHub release, to be checked and published by
+# hand. Uses only GitHub's own actions plus tools installed from crates.io.
+# Linux only: stabiLog reads journald, dpkg and apt logs.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    # The oldest supported Ubuntu, so the program runs on older glibc too.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Packaging tools
+        run: cargo install --locked cargo-deb cargo-generate-rpm
+      - name: Build
+        run: cargo build --release --locked -p stabilog
+      - name: Packages
+        run: |
+          cargo deb -p stabilog --no-build --output dist/
+          cargo generate-rpm -p crates/stabilog -o dist/
+          name="stabilog-${GITHUB_REF_NAME#v}-linux-x86_64"
+          mkdir "$name"
+          cp target/release/stabilog assets/stabilog.svg packaging/stabilog.desktop \
+            README.md SECURITY.md THIRD-PARTY-NOTICES.md LICENSE-MIT LICENSE-APACHE "$name/"
+          tar -czf "dist/$name.tar.gz" "$name"
+          ls -l dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the draft release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft --generate-notes \
+            --title "stabiLog ${GITHUB_REF_NAME#v}"
